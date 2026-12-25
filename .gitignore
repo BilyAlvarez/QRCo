@@ -1,9 +1,12 @@
 node_modules/
 dist/
-.vscode/
-.idea/
+coverage/
 *.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
-.env
-CONTEXT/
+.vscode/
+.idea/

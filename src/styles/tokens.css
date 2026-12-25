@@ -1,0 +1,86 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eef0f3;
+  --border: #e2e5ea;
+  --border-strong: #cfd4db;
+  --text: #16181d;
+  --text-2: #4a5160;
+  --text-3: #6b7280;
+  --brand: #111827;
+  --brand-hover: #374151;
+  --brand-soft: #e5e7eb;
+  --brand-contrast: #ffffff;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --success: #15803d;
+  --success-soft: #e8f6ec;
+  --warning: #b45309;
+  --focus: #111827;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow: 0 1px 3px rgb(16 24 40 / 0.08), 0 4px 12px rgb(16 24 40 / 0.05);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 0.16);
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --topbar-h: 60px;
+  --bottombar-h: 62px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --surface: #171a20;
+    --surface-2: #1c2027;
+    --surface-3: #242932;
+    --border: #2a2f38;
+    --border-strong: #3a414d;
+    --text: #e8eaee;
+    --text-2: #b3b9c4;
+    --text-3: #8b93a1;
+    --brand: #f3f4f6;
+    --brand-hover: #ffffff;
+    --brand-soft: #2a2f38;
+    --brand-contrast: #111827;
+    --danger: #f87171;
+    --danger-soft: #3b1818;
+    --success: #4ade80;
+    --success-soft: #12301d;
+    --warning: #fbbf24;
+    --focus: #e5e7eb;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.25);
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1c2027;
+  --surface-3: #242932;
+  --border: #2a2f38;
+  --border-strong: #3a414d;
+  --text: #e8eaee;
+  --text-2: #b3b9c4;
+  --text-3: #8b93a1;
+  --brand: #f3f4f6;
+  --brand-hover: #ffffff;
+  --brand-soft: #2a2f38;
+  --brand-contrast: #111827;
+  --danger: #f87171;
+  --danger-soft: #3b1818;
+  --success: #4ade80;
+  --success-soft: #12301d;
+  --warning: #fbbf24;
+  --focus: #e5e7eb;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+}
