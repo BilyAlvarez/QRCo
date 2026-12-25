@@ -6,7 +6,7 @@ export default function SiteFooter() {
   const { t } = useLang();
   return (
     <footer className="site-footer">
-      <span className="site-footer-privacy" title={t.footer}>
+      <span className="site-footer-privacy">
         <i className="bi bi-qr-code site-footer-logo" aria-hidden="true" />
         <span className="site-footer-text">{t.footer}</span>
       </span>

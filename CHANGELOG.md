@@ -1,42 +1,43 @@
-# Cambios
+# Changelog
 
 ## 2.0.0
 
-### Enfoque
+### Focus
 
-- La aplicación se centra en generar códigos QR y credenciales. Se retiran el carnet, el historial y la pantalla de bienvenida.
+- The app now focuses on generating QR codes and credentials. The ID card, history and welcome screen are removed.
 
-### Código QR
+### QR code
 
-- Creación con asistente de tres pasos y edición por pestañas.
-- Ocho tipos de contenido: enlace, texto, Wi-Fi, correo, teléfono, SMS, WhatsApp y contacto.
-- Vista previa en vivo, validación por campo y máscaras.
-- Estilos de módulo cuadrado, redondeado y de puntos; inversión de colores y aviso de legibilidad.
-- Exportación en PNG de varios tamaños y en SVG, y copia de la imagen.
-- Codificación UTF-8 para acentos y eñes.
+- Three-step wizard for creation and tabs for editing.
+- Eight content types: link, text, Wi-Fi, email, phone, SMS, WhatsApp and contact.
+- Live preview, per-field validation and masks.
+- Square, rounded and dot module styles; color swap and readability warning.
+- Export as PNG in several sizes and as SVG, plus image copy.
+- UTF-8 encoding for accented characters.
 
-### Credenciales
+### Credentials
 
-- Contraseñas con `crypto.getRandomValues` en lugar de `Math.random`, con al menos un carácter de cada tipo elegido.
-- Medidor de fortaleza, opción para evitar caracteres parecidos y longitud de 8 a 64.
-- Varias sugerencias de usuario sin acentos.
-- Las contraseñas ya no se guardan en el navegador y se borra el historial anterior.
-- Pestañas de Contraseña y Usuario en pantallas pequeñas.
-- Botón para crear un QR de Wi-Fi con la contraseña generada.
+- Passwords use `crypto.getRandomValues` instead of `Math.random`, with at least one character of each chosen type.
+- Strength meter, option to avoid look-alike characters and length from 8 to 64.
+- Several accent-free username suggestions.
+- Passwords are no longer stored in the browser and the previous history is cleared.
+- Password and Username tabs on small screens.
+- Button to create a Wi-Fi QR with the generated password.
 
-### Interfaz
+### Interface
 
-- Rediseño adaptable con barra inferior en móvil, tema del sistema y avisos en notificaciones en lugar de `alert`.
-- Paleta monocromática con colores sólidos e iconos de Bootstrap Icons; el icono de QR es el logo.
-- Pie de página de una sola línea en escritorio, oculto en móvil.
+- Responsive redesign with a bottom bar on mobile, system theme and toast notifications instead of `alert`.
+- Monochrome palette with solid colors and Bootstrap Icons; the QR icon is the logo.
+- Single-line footer on desktop, hidden on mobile.
+- English as the base language, with Spanish available and the browser language used by default.
 
-### Calidad
+### Quality
 
-- Reescrita con React, TypeScript y Vite.
-- Pruebas unitarias y de integración con Vitest.
-- CI en cada pull request y despliegue en GitHub Pages con pruebas previas.
-- Metadatos para buscadores y redes sociales, manifiesto web, robots.txt y sitemap.
+- Rewritten with React, TypeScript and Vite.
+- Unit and integration tests with Vitest.
+- CI on every pull request and GitHub Pages deployment with tests first.
+- Metadata for search engines and social networks, web manifest, robots.txt and sitemap.
 
 ## 1.0.0
 
-- Primera versión en HTML, CSS y JavaScript sin dependencias de compilación.
+- First version in HTML, CSS and JavaScript with no build step.

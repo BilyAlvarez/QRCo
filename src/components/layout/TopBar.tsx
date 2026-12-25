@@ -1,49 +1,55 @@
-import type { Tema, Vista } from '../../types';
+import type { Theme, View } from '../../types';
 import { useLang } from '../../i18n/LanguageContext';
 import Icon from '../ui/Icon';
 
 interface Props {
-  vista: Vista;
-  onVista: (v: Vista) => void;
-  tema: Tema;
-  onTema: () => void;
-  onIdioma: () => void;
+  view: View;
+  onView: (v: View) => void;
+  theme: Theme;
+  onTheme: () => void;
+  onLang: () => void;
 }
 
-const TEMA_ICON: Record<Tema, string> = { system: 'display', light: 'sun', dark: 'moon-stars' };
-export const VISTA_ICON: Record<Vista, string> = { qr: 'qr-code', credenciales: 'key' };
+const THEME_ICON: Record<Theme, string> = { system: 'display', light: 'sun', dark: 'moon-stars' };
+export const VIEW_ICON: Record<View, string> = { qr: 'qr-code', credentials: 'key' };
 
-export default function TopBar({ vista, onVista, tema, onTema, onIdioma }: Props) {
-  const { t, idioma } = useLang();
+export default function TopBar({ view, onView, theme, onTheme, onLang }: Props) {
+  const { t, lang } = useLang();
   return (
     <header className="topbar">
-      <a className="brand" href="#qr" onClick={() => onVista('qr')}>
+      <a className="brand" href="#qr" onClick={() => onView('qr')}>
         <i className="bi bi-qr-code brand-logo" aria-hidden="true" />
         <strong className="brand-name">{t.appName}</strong>
       </a>
 
       <nav className="top-nav" aria-label={t.appName}>
-        {(['qr', 'credenciales'] as Vista[]).map((v) => (
+        {(['qr', 'credentials'] as View[]).map((v) => (
           <a
             key={v}
             href={`#${v}`}
-            className={'top-nav-item' + (vista === v ? ' is-active' : '')}
-            aria-current={vista === v ? 'page' : undefined}
-            onClick={() => onVista(v)}
+            className={'top-nav-item' + (view === v ? ' is-active' : '')}
+            aria-current={view === v ? 'page' : undefined}
+            onClick={() => onView(v)}
           >
-            <Icon name={VISTA_ICON[v]} size={16} />
+            <Icon name={VIEW_ICON[v]} size={16} />
             {t.views[v]}
           </a>
         ))}
       </nav>
 
       <div className="topbar-actions">
-        <button type="button" className="icon-btn lang-btn" onClick={onIdioma} aria-label={t.lang} title={t.lang}>
+        <button type="button" className="icon-btn lang-btn" onClick={onLang} aria-label={t.changeLang} title={t.changeLang}>
           <Icon name="globe2" />
-          <span>{idioma.toUpperCase()}</span>
+          <span>{lang.toUpperCase()}</span>
         </button>
-        <button type="button" className="icon-btn" onClick={onTema} aria-label={`${t.theme}: ${t.themes[tema]}`} title={`${t.theme}: ${t.themes[tema]}`}>
-          <Icon name={TEMA_ICON[tema]} />
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onTheme}
+          aria-label={`${t.changeTheme}: ${t.themes[theme]}`}
+          title={`${t.changeTheme}: ${t.themes[theme]}`}
+        >
+          <Icon name={THEME_ICON[theme]} />
         </button>
       </div>
     </header>

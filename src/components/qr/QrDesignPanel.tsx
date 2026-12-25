@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { Ecc, Modulo, QrDesign } from '../../types';
+import type { Ecc, ModuleStyle, QrDesign } from '../../types';
 import { scanIssue } from '../../utils/contrast';
 import { useLang } from '../../i18n/LanguageContext';
 import Icon from '../ui/Icon';
@@ -12,9 +12,9 @@ interface Props {
   onReset: () => void;
 }
 
-const MODULOS: Modulo[] = ['cuadrado', 'redondeado', 'puntos'];
+const MODULOS: ModuleStyle[] = ['square', 'rounded', 'dots'];
 const ECCS: Ecc[] = ['L', 'M', 'Q', 'H'];
-const MODULO_ICON: Record<Modulo, string> = { cuadrado: 'square-fill', redondeado: 'app', puntos: 'circle-fill' };
+const STYLE_ICON: Record<ModuleStyle, string> = { square: 'square-fill', rounded: 'app', dots: 'circle-fill' };
 
 export default function QrDesignPanel({ design, onChange, logo, onLogo, onReset }: Props) {
   const { t } = useLang();
@@ -63,18 +63,18 @@ export default function QrDesignPanel({ design, onChange, logo, onLogo, onReset 
       )}
 
       <fieldset className="group">
-        <legend className="field-label">{q.modulo}</legend>
+        <legend className="field-label">{q.style}</legend>
         <div className="segmented">
           {MODULOS.map((m) => (
             <button
               key={m}
               type="button"
-              aria-pressed={design.modulo === m}
-              className={'segmented-btn' + (design.modulo === m ? ' is-active' : '')}
-              onClick={() => set({ modulo: m })}
+              aria-pressed={design.style === m}
+              className={'segmented-btn' + (design.style === m ? ' is-active' : '')}
+              onClick={() => set({ style: m })}
             >
-              <Icon name={MODULO_ICON[m]} size={14} />
-              {q.modulos[m]}
+              <Icon name={STYLE_ICON[m]} size={14} />
+              {q.styles[m]}
             </button>
           ))}
         </div>
@@ -83,9 +83,9 @@ export default function QrDesignPanel({ design, onChange, logo, onLogo, onReset 
       <div className="grid-fields">
         <div className="field">
           <label className="field-label" htmlFor="qr-margin">
-            {q.margen}: {design.margen}
+            {q.margin}: {design.margin}
           </label>
-          <input id="qr-margin" type="range" min={0} max={8} step={1} value={design.margen} onChange={(e) => set({ margen: Number(e.target.value) })} />
+          <input id="qr-margin" type="range" min={0} max={8} step={1} value={design.margin} onChange={(e) => set({ margin: Number(e.target.value) })} />
         </div>
         <div className="field">
           <label className="field-label" htmlFor="qr-ecc">
