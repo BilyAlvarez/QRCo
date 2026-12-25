@@ -39,12 +39,12 @@ function finder(x: number, y: number, round: number): string {
 
 export function renderSvg(matrix: Matrix, design: QrDesign, logo?: string | null): string {
   const n = matrix.length;
-  const m = design.margen;
+  const m = design.margin;
   const total = n + m * 2;
   const logoSize = logo ? Math.ceil(n * LOGO_RATIO) | 1 : 0;
   const logoStart = (n - logoSize) / 2;
   const inLogo = (r: number, c: number) => logo && r >= logoStart - 1 && r < logoStart + logoSize + 1 && c >= logoStart - 1 && c < logoStart + logoSize + 1;
-  const styled = design.modulo !== 'cuadrado';
+  const styled = design.style !== 'square';
 
   let path = '';
   let dots = '';
@@ -54,13 +54,13 @@ export function renderSvg(matrix: Matrix, design: QrDesign, logo?: string | null
       if (styled && isFinder(r, c, n)) continue;
       const x = c + m;
       const y = r + m;
-      if (design.modulo === 'puntos') dots += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.42"/>`;
-      else if (design.modulo === 'redondeado') dots += `<rect x="${x + 0.05}" y="${y + 0.05}" width="0.9" height="0.9" rx="0.3"/>`;
+      if (design.style === 'dots') dots += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.42"/>`;
+      else if (design.style === 'rounded') dots += `<rect x="${x + 0.05}" y="${y + 0.05}" width="0.9" height="0.9" rx="0.3"/>`;
       else path += `M${x},${y}h1v1h-1z`;
     }
   }
   if (styled) {
-    const round = design.modulo === 'puntos' ? 2 : 1.2;
+    const round = design.style === 'dots' ? 2 : 1.2;
     path += finder(m, m, round) + finder(m + n - 7, m, round) + finder(m, m + n - 7, round);
   }
 

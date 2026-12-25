@@ -13,7 +13,7 @@ import { useMediaQuery } from '../../state/useMediaQuery';
 const LEVELS = ['weak', 'fair', 'strong', 'veryStrong'] as const;
 const TOGGLES = ['upper', 'lower', 'digits', 'symbols'] as const;
 
-export default function CredentialsPage({ onWifi }: { onWifi: (clave: string) => void }) {
+export default function CredentialsPage({ onWifi }: { onWifi: (password: string) => void }) {
   const { t } = useLang();
   const c = t.cred;
   const toast = useToast();

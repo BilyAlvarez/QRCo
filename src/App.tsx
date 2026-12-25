@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Prefs, Tema, Vista } from './types';
+import type { Prefs, Theme, View } from './types';
 import { PREFS_KEY, clearLegacy, loadPrefs, save } from './state/storage';
 import { useMediaQuery } from './state/useMediaQuery';
 import { LanguageProvider } from './i18n/LanguageContext';
@@ -11,13 +11,13 @@ import SiteFooter from './components/layout/SiteFooter';
 import QrPage, { type WifiPreset } from './components/qr/QrPage';
 import CredentialsPage from './components/credentials/CredentialsPage';
 
-const SIGUIENTE: Record<Tema, Tema> = { system: 'light', light: 'dark', dark: 'system' };
+const SIGUIENTE: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
 
-const vistaFromHash = (): Vista => (typeof location !== 'undefined' && location.hash === '#credenciales' ? 'credenciales' : 'qr');
+const viewFromHash = (): View => (typeof location !== 'undefined' && location.hash === '#credentials' ? 'credentials' : 'qr');
 
 export default function App() {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
-  const [vista, setVista] = useState<Vista>(vistaFromHash);
+  const [view, setView] = useState<View>(viewFromHash);
   const [preset, setPreset] = useState<WifiPreset | null>(null);
   const mobile = useMediaQuery('(max-width: 719px)');
 
@@ -26,56 +26,56 @@ export default function App() {
   useEffect(() => {
     save(PREFS_KEY, prefs);
     const root = document.documentElement;
-    root.lang = prefs.idioma;
-    if (prefs.tema === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', prefs.tema);
-    document.title = `${translations[prefs.idioma].appName} · ${translations[prefs.idioma].tagline}`;
+    root.lang = prefs.lang;
+    if (prefs.theme === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', prefs.theme);
+    document.title = `${translations[prefs.lang].appName} · ${translations[prefs.lang].tagline}`;
   }, [prefs]);
 
   useEffect(() => {
     const onHash = () => {
-      setVista(vistaFromHash());
+      setView(viewFromHash());
       window.scrollTo?.({ top: 0 });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const go = useCallback((v: Vista) => {
-    setVista(v);
+  const go = useCallback((v: View) => {
+    setView(v);
     window.scrollTo?.({ top: 0 });
   }, []);
 
-  const toWifi = (clave: string) => {
-    setPreset((p) => ({ clave: clave.slice(0, 63), n: (p?.n ?? 0) + 1 }));
+  const toWifi = (password: string) => {
+    setPreset((p) => ({ password: password.slice(0, 63), n: (p?.n ?? 0) + 1 }));
     history.replaceState(null, '', '#qr');
     go('qr');
   };
 
   return (
-    <LanguageProvider idioma={prefs.idioma}>
+    <LanguageProvider lang={prefs.lang}>
       <ToastProvider>
-        <a className="skip-link" href="#contenido">
-          {translations[prefs.idioma].skip}
+        <a className="skip-link" href="#main-content">
+          {translations[prefs.lang].skip}
         </a>
         <div className="app">
           <TopBar
-            vista={vista}
-            onVista={go}
-            tema={prefs.tema}
-            onTema={() => setPrefs((p) => ({ ...p, tema: SIGUIENTE[p.tema] }))}
-            onIdioma={() => setPrefs((p) => ({ ...p, idioma: p.idioma === 'es' ? 'en' : 'es' }))}
+            view={view}
+            onView={go}
+            theme={prefs.theme}
+            onTheme={() => setPrefs((p) => ({ ...p, theme: SIGUIENTE[p.theme] }))}
+            onLang={() => setPrefs((p) => ({ ...p, lang: p.lang === 'es' ? 'en' : 'es' }))}
           />
-          <main id="contenido" className="main" tabIndex={-1}>
-            <div hidden={vista !== 'qr'}>
+          <main id="main-content" className="main" tabIndex={-1}>
+            <div hidden={view !== 'qr'}>
               <QrPage preset={preset} />
             </div>
-            <div hidden={vista !== 'credenciales'}>
+            <div hidden={view !== 'credentials'}>
               <CredentialsPage onWifi={toWifi} />
             </div>
           </main>
           <SiteFooter />
-          {mobile && <BottomNav vista={vista} onVista={go} />}
+          {mobile && <BottomNav view={view} onView={go} />}
         </div>
       </ToastProvider>
     </LanguageProvider>

@@ -1,16 +1,16 @@
-export type Idioma = 'es' | 'en';
-export type Tema = 'system' | 'light' | 'dark';
-export type Vista = 'qr' | 'credenciales';
-export type QrTipo = 'url' | 'texto' | 'wifi' | 'email' | 'telefono' | 'sms' | 'whatsapp' | 'contacto';
+export type Lang = 'en' | 'es';
+export type Theme = 'system' | 'light' | 'dark';
+export type View = 'qr' | 'credentials';
+export type QrType = 'url' | 'text' | 'wifi' | 'email' | 'phone' | 'sms' | 'whatsapp' | 'contact';
 export type Ecc = 'L' | 'M' | 'Q' | 'H';
-export type Modulo = 'cuadrado' | 'redondeado' | 'puntos';
+export type ModuleStyle = 'square' | 'rounded' | 'dots';
 export type QrFields = Record<string, string>;
 
 export interface QrDesign {
   fg: string;
   bg: string;
-  modulo: Modulo;
-  margen: number;
+  style: ModuleStyle;
+  margin: number;
   ecc: Ecc;
 }
 
@@ -24,6 +24,6 @@ export interface PasswordOptions {
 }
 
 export interface Prefs {
-  idioma: Idioma;
-  tema: Tema;
+  lang: Lang;
+  theme: Theme;
 }

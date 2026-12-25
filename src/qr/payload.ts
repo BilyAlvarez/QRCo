@@ -1,4 +1,4 @@
-import type { QrFields, QrTipo } from '../types';
+import type { QrFields, QrType } from '../types';
 import { QR_FIELDS } from './fields';
 import { isValidEmail, isValidPhone, isValidUrl, phoneDigits } from '../utils/masks';
 
@@ -16,46 +16,46 @@ const escVcard = (s: string) =>
 
 export const withScheme = (url: string) => (/^[a-z][a-z\d+.-]*:/i.test(url) ? url : `https://${url}`);
 
-export function buildPayload(tipo: QrTipo, fields: QrFields): string {
-  switch (tipo) {
+export function buildPayload(qrType: QrType, fields: QrFields): string {
+  switch (qrType) {
     case 'url':
       return v(fields, 'url') ? withScheme(v(fields, 'url')) : '';
-    case 'texto':
-      return fields.texto ?? '';
+    case 'text':
+      return fields.text ?? '';
     case 'wifi': {
-      const sec = v(fields, 'seguridad') || 'WPA';
-      const clave = sec === 'nopass' ? '' : `P:${escWifi(fields.clave ?? '')};`;
-      const oculta = fields.oculta === 'true' ? 'H:true;' : '';
-      return `WIFI:T:${sec};S:${escWifi(v(fields, 'ssid'))};${clave}${oculta};`;
+      const sec = v(fields, 'security') || 'WPA';
+      const password = sec === 'nopass' ? '' : `P:${escWifi(fields.password ?? '')};`;
+      const hidden = fields.hidden === 'true' ? 'H:true;' : '';
+      return `WIFI:T:${sec};S:${escWifi(v(fields, 'ssid'))};${password}${hidden};`;
     }
     case 'email': {
       const params = [
-        v(fields, 'asunto') && `subject=${encodeURIComponent(v(fields, 'asunto'))}`,
-        v(fields, 'mensaje') && `body=${encodeURIComponent(v(fields, 'mensaje'))}`,
+        v(fields, 'subject') && `subject=${encodeURIComponent(v(fields, 'subject'))}`,
+        v(fields, 'message') && `body=${encodeURIComponent(v(fields, 'message'))}`,
       ].filter(Boolean);
-      return `mailto:${v(fields, 'correo')}${params.length ? `?${params.join('&')}` : ''}`;
+      return `mailto:${v(fields, 'email')}${params.length ? `?${params.join('&')}` : ''}`;
     }
-    case 'telefono':
-      return `tel:${phoneDigits(v(fields, 'telefono'))}`;
+    case 'phone':
+      return `tel:${phoneDigits(v(fields, 'phone'))}`;
     case 'sms':
-      return `SMSTO:${phoneDigits(v(fields, 'telefono'))}:${v(fields, 'mensaje')}`;
+      return `SMSTO:${phoneDigits(v(fields, 'phone'))}:${v(fields, 'message')}`;
     case 'whatsapp': {
-      const numero = phoneDigits(v(fields, 'telefono')).replace(/^\+/, '');
-      const texto = v(fields, 'mensaje');
-      return `https://wa.me/${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
+      const numero = phoneDigits(v(fields, 'phone')).replace(/^\+/, '');
+      const text = v(fields, 'message');
+      return `https://wa.me/${numero}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
     }
-    case 'contacto': {
+    case 'contact': {
       const lines = [
         'BEGIN:VCARD',
         'VERSION:3.0',
-        `N:${escVcard(v(fields, 'nombre'))};;;;`,
-        `FN:${escVcard(v(fields, 'nombre'))}`,
-        v(fields, 'empresa') && `ORG:${escVcard(v(fields, 'empresa'))}`,
-        v(fields, 'cargo') && `TITLE:${escVcard(v(fields, 'cargo'))}`,
-        v(fields, 'telefono') && `TEL;TYPE=CELL:${phoneDigits(v(fields, 'telefono'))}`,
-        v(fields, 'correo') && `EMAIL:${v(fields, 'correo')}`,
+        `N:${escVcard(v(fields, 'name'))};;;;`,
+        `FN:${escVcard(v(fields, 'name'))}`,
+        v(fields, 'company') && `ORG:${escVcard(v(fields, 'company'))}`,
+        v(fields, 'jobTitle') && `TITLE:${escVcard(v(fields, 'jobTitle'))}`,
+        v(fields, 'phone') && `TEL;TYPE=CELL:${phoneDigits(v(fields, 'phone'))}`,
+        v(fields, 'email') && `EMAIL:${v(fields, 'email')}`,
         v(fields, 'web') && `URL:${withScheme(v(fields, 'web'))}`,
-        v(fields, 'direccion') && `ADR:;;${escVcard(v(fields, 'direccion'))};;;;`,
+        v(fields, 'address') && `ADR:;;${escVcard(v(fields, 'address'))};;;;`,
         'END:VCARD',
       ].filter(Boolean);
       return lines.join('\n');
@@ -63,9 +63,9 @@ export function buildPayload(tipo: QrTipo, fields: QrFields): string {
   }
 }
 
-export function validateFields(tipo: QrTipo, fields: QrFields): Record<string, FieldError> {
+export function validateFields(qrType: QrType, fields: QrFields): Record<string, FieldError> {
   const errors: Record<string, FieldError> = {};
-  for (const spec of QR_FIELDS[tipo]) {
+  for (const spec of QR_FIELDS[qrType]) {
     const value = v(fields, spec.key);
     if (spec.required && !value) {
       errors[spec.key] = 'required';
@@ -76,10 +76,10 @@ export function validateFields(tipo: QrTipo, fields: QrFields): Record<string, F
     if (spec.kind === 'url' && !isValidUrl(value)) errors[spec.key] = 'url';
     if (spec.kind === 'tel' && !isValidPhone(value)) errors[spec.key] = 'phone';
   }
-  if (tipo === 'wifi' && fields.seguridad !== 'nopass') {
-    const clave = fields.clave ?? '';
-    if (!clave) errors.clave = 'required';
-    else if (fields.seguridad === 'WPA' && (clave.length < 8 || clave.length > 63)) errors.clave = 'wifiKey';
+  if (qrType === 'wifi' && fields.security !== 'nopass') {
+    const password = fields.password ?? '';
+    if (!password) errors.password = 'required';
+    else if (fields.security === 'WPA' && (password.length < 8 || password.length > 63)) errors.password = 'wifiKey';
   }
   return errors;
 }

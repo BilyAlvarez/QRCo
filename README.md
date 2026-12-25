@@ -1,92 +1,92 @@
 # QRCo
 
-Generador de códigos QR personalizados y de credenciales seguras. Funciona por completo en el navegador: no hay servidor y no se envía ningún dato.
+Custom QR code and secure credentials generator. It runs entirely in the browser: there is no server and no data is sent anywhere.
 
 ## Demo
 
 https://bilyalvarez.github.io/QRCo/
 
-## Funciones
+## Features
 
-### Código QR
+### QR code
 
-- **Asistente paso a paso** (tipo, contenido y diseño) que no deja avanzar con datos incompletos; al terminar se edita por **pestañas**.
-- **Ocho tipos de contenido:** enlace, texto, Wi-Fi, correo, teléfono, SMS, WhatsApp y contacto (vCard).
-- **Validación por campo** con obligatorios, máscaras de teléfono, correo y enlaces, y avisos en notificaciones.
-- **Vista previa en vivo** con contador de caracteres y aviso si el contenido no cabe en un QR.
-- **Diseño:** color del código y del fondo (con botón para invertirlos), estilo cuadrado, redondeado o de puntos, margen, nivel de corrección de errores y logo central.
-- **Aviso de legibilidad** cuando el contraste es bajo o el código es más claro que el fondo.
-- **Exportación** en PNG (256 a 2048 px) o SVG, o copia directa de la imagen.
-- Texto codificado en UTF-8, de modo que acentos y eñes se leen bien.
+- **Step-by-step wizard** (type, content and design) that will not move on with incomplete data; once finished, editing continues in **tabs**.
+- **Eight content types:** link, text, Wi-Fi, email, phone, SMS, WhatsApp and contact (vCard).
+- **Per-field validation** with required fields, phone, email and link masks, and toast notifications.
+- **Live preview** with a character counter and a warning when the content does not fit in a QR code.
+- **Design:** code and background colors (with a swap button), square, rounded or dot modules, margin, error correction level and a center logo.
+- **Readability warning** when contrast is low or the code is lighter than the background.
+- **Export** as PNG (256 to 2048 px) or SVG, or copy the image directly.
+- UTF-8 encoded text, so accented characters scan correctly.
 
-### Credenciales
+### Credentials
 
-- En móvil y tablet, **pestañas** para Contraseña y Usuario; en escritorio se ven juntas.
-- **Sugerencias de usuario** a partir del nombre completo, sin acentos y con sufijo numérico opcional.
-- **Contraseñas** generadas con `crypto.getRandomValues`, de 8 a 64 caracteres, con mayúsculas, minúsculas, números y símbolos, y opción para evitar caracteres parecidos.
-- **Medidor de fortaleza** con los bits de entropía.
-- **QR de Wi-Fi** a partir de la contraseña generada, en un clic.
-- Las contraseñas **no se guardan** en ningún sitio.
+- On mobile and tablet, **tabs** for Password and Username; on desktop they are shown side by side.
+- **Username suggestions** from the full name, accent-free and with an optional numeric suffix.
+- **Passwords** generated with `crypto.getRandomValues`, 8 to 64 characters, with uppercase, lowercase, numbers and symbols, and an option to avoid look-alike characters.
+- **Strength meter** with bits of entropy.
+- **Wi-Fi QR** from the generated password in one click.
+- Passwords are **never stored** anywhere.
 
 ### General
 
-- Diseño adaptable a móvil, tablet y escritorio, con barra inferior en móvil y pie de página solo en escritorio.
-- Estética monocromática con colores sólidos e iconos de Bootstrap Icons.
-- Español e inglés, tema claro, oscuro o del sistema, guardados en el navegador.
-- Accesible: navegación por teclado, etiquetas ARIA, foco visible y enlace para saltar al contenido.
-- Metadatos para buscadores y redes sociales, manifiesto web e iconos para instalarla en el móvil.
+- Responsive layout for mobile, tablet and desktop, with a bottom bar on mobile and a footer on desktop only.
+- Monochrome look with solid colors and Bootstrap Icons.
+- English and Spanish (the browser language by default), plus light, dark or system theme, saved in the browser.
+- Accessible: keyboard navigation, ARIA labels, visible focus and a skip-to-content link.
+- Metadata for search engines and social networks, a web manifest and icons to install it on a phone.
 
-## Estructura
+## Structure
 
 ```
 src/
   components/
-    credentials/   pantalla de credenciales
-    layout/        barra superior, barra inferior y pie de página
-    qr/            tipo de contenido, diseño, vista previa y pantalla de QR
-    ui/            campos, iconos y notificaciones
-  credentials/     generador de contraseñas y usuarios
-  i18n/            textos en español e inglés
-  qr/              campos por tipo, contenido del QR y dibujo en SVG
-  state/           almacenamiento local y media queries
-  styles/          tokens de diseño y estilos
-  utils/           máscaras, contraste y archivos
+    credentials/   credentials screen
+    layout/        top bar, bottom bar and footer
+    qr/            content type, design, preview, wizard, tabs and QR screen
+    ui/            fields, icons and notifications
+  credentials/     password and username generators
+  i18n/            English and Spanish texts
+  qr/              fields per type, QR content and SVG rendering
+  state/           local storage and media queries
+  styles/          design tokens and styles
+  utils/           masks, contrast and files
 tests/
-  unit/            lógica pura
-  integration/     pantallas
+  unit/            pure logic
+  integration/     screens
 ```
 
-## Requisitos
+## Requirements
 
-- Node.js 20 o superior.
+- Node.js 20 or later.
 
-## Uso
+## Usage
 
 ```bash
 npm install
 npm run dev
 ```
 
-La aplicación se abre en http://localhost:5175.
+The app opens at http://localhost:5175.
 
 ## Scripts
 
-| Script | Descripción |
+| Script | Description |
 |---|---|
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Comprobación de tipos y compilación en `dist/` |
-| `npm run preview` | Sirve la compilación |
-| `npm run typecheck` | Comprobación de tipos |
-| `npm test` | Pruebas unitarias y de integración |
+| `npm run dev` | Development server |
+| `npm run build` | Type check and build into `dist/` |
+| `npm run preview` | Serve the build |
+| `npm run typecheck` | Type check |
+| `npm test` | Unit and integration tests |
 
-## Despliegue
+## Deployment
 
-El workflow `.github/workflows/pages.yml` prueba, compila y publica en GitHub Pages en cada push a `main`. La ruta base se toma del nombre del repositorio mediante `VITE_BASE`. En **Settings → Pages**, la fuente debe ser **GitHub Actions**.
+The `.github/workflows/pages.yml` workflow tests, builds and publishes to GitHub Pages on every push to `main`. The base path is taken from the repository name through `VITE_BASE`. In **Settings → Pages**, the source must be **GitHub Actions**.
 
-## Privacidad
+## Privacy
 
-En el navegador solo se guardan el idioma, el tema, el diseño del QR y las opciones de contraseña. Ni el contenido de los QR ni las contraseñas se almacenan. Al abrir la versión 2 se borran los historiales de la versión anterior.
+Only the language, theme, QR design and password options are saved in the browser. Neither QR content nor passwords are stored. Opening version 2 clears the history kept by the previous version.
 
-## Créditos
+## Credits
 
-Desarrollado por BMAS-DEV. Códigos QR con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) e iconos de [Bootstrap Icons](https://icons.getbootstrap.com/).
+Developed by BMAS-DEV. QR codes with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) and icons from [Bootstrap Icons](https://icons.getbootstrap.com/).

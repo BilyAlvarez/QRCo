@@ -1,45 +1,45 @@
-import type { QrFields, QrTipo } from '../../types';
-import { QR_FIELDS, QR_TIPOS } from '../../qr/fields';
+import type { QrFields, QrType } from '../../types';
+import { QR_FIELDS, QR_TYPES } from '../../qr/fields';
 import type { FieldError } from '../../qr/payload';
 import { maskEmail, maskPhone, maskUrl } from '../../utils/masks';
 import { useLang } from '../../i18n/LanguageContext';
 import Field from '../ui/Field';
 import Icon from '../ui/Icon';
 
-export const TIPO_ICON: Record<QrTipo, string> = {
+export const TYPE_ICON: Record<QrType, string> = {
   url: 'link-45deg',
-  texto: 'fonts',
+  text: 'fonts',
   wifi: 'wifi',
   email: 'envelope',
-  telefono: 'telephone',
+  phone: 'telephone',
   sms: 'chat-dots',
   whatsapp: 'whatsapp',
-  contacto: 'person-vcard',
+  contact: 'person-vcard',
 };
 
 const MASKS: Partial<Record<string, (v: string) => string>> = { tel: maskPhone, email: maskEmail, url: maskUrl };
 
-export function QrTypePicker({ tipo, onTipo }: { tipo: QrTipo; onTipo: (t: QrTipo) => void }) {
+export function QrTypePicker({ qrType, onQrType }: { qrType: QrType; onQrType: (t: QrType) => void }) {
   const { t } = useLang();
   const q = t.qr;
   return (
     <section className="panel" aria-labelledby="qr-type">
       <h2 className="panel-title" id="qr-type">
         <Icon name="grid" />
-        {q.type}
+        {q.typeLabel}
       </h2>
       <div className="type-grid" role="radiogroup" aria-labelledby="qr-type">
-        {QR_TIPOS.map((id) => (
+        {QR_TYPES.map((id) => (
           <button
             key={id}
             type="button"
             role="radio"
-            aria-checked={tipo === id}
-            className={'type-chip' + (tipo === id ? ' is-active' : '')}
-            onClick={() => onTipo(id)}
+            aria-checked={qrType === id}
+            className={'type-chip' + (qrType === id ? ' is-active' : '')}
+            onClick={() => onQrType(id)}
           >
-            <Icon name={TIPO_ICON[id]} size={20} />
-            <span>{q.tipos[id]}</span>
+            <Icon name={TYPE_ICON[id]} size={20} />
+            <span>{q.types[id]}</span>
           </button>
         ))}
       </div>
@@ -48,7 +48,7 @@ export function QrTypePicker({ tipo, onTipo }: { tipo: QrTipo; onTipo: (t: QrTip
 }
 
 interface Props {
-  tipo: QrTipo;
+  qrType: QrType;
   fields: QrFields;
   onField: (key: string, value: string) => void;
   errors: Record<string, FieldError>;
@@ -56,15 +56,15 @@ interface Props {
   showErrors: boolean;
 }
 
-export default function QrContent({ tipo, fields, onField, errors, touched, showErrors }: Props) {
+export default function QrContent({ qrType, fields, onField, errors, touched, showErrors }: Props) {
   const { t } = useLang();
   const q = t.qr;
-  const specs = QR_FIELDS[tipo].filter((s) => !(tipo === 'wifi' && s.key === 'clave' && fields.seguridad === 'nopass'));
+  const specs = QR_FIELDS[qrType].filter((s) => !(qrType === 'wifi' && s.key === 'password' && fields.security === 'nopass'));
 
   return (
     <section className="panel" aria-labelledby="qr-content">
       <h2 className="panel-title" id="qr-content">
-        <Icon name={TIPO_ICON[tipo]} />
+        <Icon name={TYPE_ICON[qrType]} />
         {q.content}
       </h2>
       <div className="grid-fields">
@@ -82,7 +82,7 @@ export default function QrContent({ tipo, fields, onField, errors, touched, show
           const mask = MASKS[s.kind];
           return (
             <Field
-              key={`${tipo}-${s.key}`}
+              key={`${qrType}-${s.key}`}
               label={q.fields[s.key]}
               value={fields[s.key] ?? ''}
               onChange={(v) => onField(s.key, mask ? mask(v) : v)}
@@ -92,7 +92,7 @@ export default function QrContent({ tipo, fields, onField, errors, touched, show
               placeholder={q.ph[s.key]}
               hint={q.hints[s.key]}
               error={visible ? q.errors[err] : null}
-              required={s.required || (s.key === 'clave' && fields.seguridad !== 'nopass')}
+              required={s.required || (s.key === 'password' && fields.security !== 'nopass')}
               maxLength={s.max}
               wide={s.wide}
               inputMode={s.kind === 'tel' ? 'tel' : s.kind === 'email' ? 'email' : s.kind === 'url' ? 'url' : undefined}

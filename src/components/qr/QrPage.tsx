@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { QrFields, QrTipo } from '../../types';
-import { QR_TIPOS, defaultFields } from '../../qr/fields';
+import type { QrFields, QrType } from '../../types';
+import { QR_TYPES, defaultFields } from '../../qr/fields';
 import { buildPayload, validateFields } from '../../qr/payload';
 import { makeMatrix, renderSvg } from '../../qr/render';
 import { DEFAULT_DESIGN, DESIGN_KEY, loadDesign, save } from '../../state/storage';
@@ -8,60 +8,60 @@ import { copyImage, downloadBlob, readAsDataUrl, svgToPng } from '../../utils/fi
 import { useLang } from '../../i18n/LanguageContext';
 import { useToast } from '../ui/Toast';
 import QrContent, { QrTypePicker } from './QrContent';
-import { PASOS, QrTabs, QrWizard, type Paso } from './QrSteps';
+import { STEPS, QrTabs, QrWizard, type Step } from './QrSteps';
 import QrDesignPanel from './QrDesignPanel';
 import QrPreview from './QrPreview';
 
 export interface WifiPreset {
-  clave: string;
+  password: string;
   n: number;
 }
 
 const MAX_LOGO = 1024 * 1024;
 
-const initialFields = () => Object.fromEntries(QR_TIPOS.map((x) => [x, defaultFields(x)])) as Record<QrTipo, QrFields>;
+const initialFields = () => Object.fromEntries(QR_TYPES.map((x) => [x, defaultFields(x)])) as Record<QrType, QrFields>;
 
 export default function QrPage({ preset }: { preset: WifiPreset | null }) {
   const { t } = useLang();
   const q = t.qr;
   const toast = useToast();
-  const [tipo, setTipo] = useState<QrTipo>('url');
+  const [qrType, setQrType] = useState<QrType>('url');
   const [all, setAll] = useState(initialFields);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showErrors, setShowErrors] = useState(false);
   const [design, setDesign] = useState(loadDesign);
   const [logo, setLogo] = useState<string | null>(null);
-  const [modo, setModo] = useState<'wizard' | 'tabs'>('wizard');
-  const [paso, setPaso] = useState<Paso>('tipo');
+  const [mode, setMode] = useState<'wizard' | 'tabs'>('wizard');
+  const [step, setStep] = useState<Step>('type');
 
   useEffect(() => save(DESIGN_KEY, design), [design]);
 
   useEffect(() => {
     if (!preset) return;
-    setTipo('wifi');
+    setQrType('wifi');
     setShowErrors(false);
-    setModo('tabs');
-    setPaso('contenido');
-    setAll((prev) => ({ ...prev, wifi: { ...prev.wifi, seguridad: prev.wifi.seguridad === 'nopass' ? 'WPA' : prev.wifi.seguridad, clave: preset.clave } }));
+    setMode('tabs');
+    setStep('content');
+    setAll((prev) => ({ ...prev, wifi: { ...prev.wifi, security: prev.wifi.security === 'nopass' ? 'WPA' : prev.wifi.security, password: preset.password } }));
   }, [preset]);
 
-  const fields = all[tipo];
-  const errors = useMemo(() => validateFields(tipo, fields), [tipo, fields]);
+  const fields = all[qrType];
+  const errors = useMemo(() => validateFields(qrType, fields), [qrType, fields]);
   const valid = Object.keys(errors).length === 0;
-  const payload = useMemo(() => (valid ? buildPayload(tipo, fields) : ''), [valid, tipo, fields]);
+  const payload = useMemo(() => (valid ? buildPayload(qrType, fields) : ''), [valid, qrType, fields]);
   const ecc = logo ? 'H' : design.ecc;
   const matrix = useMemo(() => makeMatrix(payload, ecc), [payload, ecc]);
   const svg = useMemo(() => (matrix ? renderSvg(matrix, design, logo) : null), [matrix, design, logo]);
   const status = !valid ? 'invalid' : matrix ? 'ok' : payload ? 'tooLong' : 'empty';
 
-  const changeTipo = (next: QrTipo) => {
-    setTipo(next);
+  const changeQrType = (next: QrType) => {
+    setQrType(next);
     setTouched({});
     setShowErrors(false);
-    if (modo === 'wizard') setPaso('contenido');
+    if (mode === 'wizard') setStep('content');
   };
 
-  const invalid: Paso[] = valid ? [] : ['contenido'];
+  const invalid: Step[] = valid ? [] : ['content'];
 
   const blockInvalid = () => {
     setShowErrors(true);
@@ -69,47 +69,47 @@ export default function QrPage({ preset }: { preset: WifiPreset | null }) {
     setTimeout(() => document.querySelector<HTMLElement>('.qr-form [aria-invalid="true"]')?.focus(), 0);
   };
 
-  const goto = (target: Paso) => {
-    if (modo === 'wizard' && PASOS.indexOf(target) > PASOS.indexOf('contenido') && !valid) {
-      setPaso('contenido');
+  const goto = (target: Step) => {
+    if (mode === 'wizard' && STEPS.indexOf(target) > STEPS.indexOf('content') && !valid) {
+      setStep('content');
       return blockInvalid();
     }
-    setPaso(target);
+    setStep(target);
   };
 
   const next = () => {
-    const i = PASOS.indexOf(paso);
-    if (paso === 'contenido' && !valid) return blockInvalid();
-    if (i < PASOS.length - 1) return setPaso(PASOS[i + 1]);
-    setModo('tabs');
+    const i = STEPS.indexOf(step);
+    if (step === 'content' && !valid) return blockInvalid();
+    if (i < STEPS.length - 1) return setStep(STEPS[i + 1]);
+    setMode('tabs');
     toast(t.wizard.done, 'success');
     if (window.matchMedia?.('(max-width: 959px)').matches) document.querySelector('.qr-side')?.scrollIntoView?.({ behavior: 'smooth' });
   };
 
-  const back = () => setPaso(PASOS[Math.max(0, PASOS.indexOf(paso) - 1)]);
+  const back = () => setStep(STEPS[Math.max(0, STEPS.indexOf(step) - 1)]);
 
   const skip = () => {
-    setModo('tabs');
-    setPaso(valid ? 'diseno' : 'contenido');
+    setMode('tabs');
+    setStep(valid ? 'design' : 'content');
   };
 
   const restart = () => {
-    setAll((prev) => ({ ...prev, [tipo]: defaultFields(tipo) }));
+    setAll((prev) => ({ ...prev, [qrType]: defaultFields(qrType) }));
     setTouched({});
     setShowErrors(false);
-    setModo('wizard');
-    setPaso('tipo');
+    setMode('wizard');
+    setStep('type');
     toast(t.wizard.restarted, 'info');
   };
 
   const changeField = (key: string, value: string) => {
-    setAll((prev) => ({ ...prev, [tipo]: { ...prev[tipo], [key]: value } }));
+    setAll((prev) => ({ ...prev, [qrType]: { ...prev[qrType], [key]: value } }));
     setTouched((prev) => ({ ...prev, [key]: true }));
   };
 
   const ready = (): string | null => {
     if (!valid) {
-      if (modo === 'tabs' || paso !== 'contenido') setPaso('contenido');
+      if (mode === 'tabs' || step !== 'content') setStep('content');
       blockInvalid();
       return null;
     }
@@ -120,7 +120,7 @@ export default function QrPage({ preset }: { preset: WifiPreset | null }) {
     return svg;
   };
 
-  const fileName = (ext: string) => `qrco-${tipo}.${ext}`;
+  const fileName = (ext: string) => `qrco-${qrType}.${ext}`;
 
   const onPng = async (size: number) => {
     const code = ready();
@@ -169,10 +169,10 @@ export default function QrPage({ preset }: { preset: WifiPreset | null }) {
   };
 
   const panel =
-    paso === 'tipo' ? (
-      <QrTypePicker tipo={tipo} onTipo={changeTipo} />
-    ) : paso === 'contenido' ? (
-      <QrContent tipo={tipo} fields={fields} onField={changeField} errors={errors} touched={touched} showErrors={showErrors} />
+    step === 'type' ? (
+      <QrTypePicker qrType={qrType} onQrType={changeQrType} />
+    ) : step === 'content' ? (
+      <QrContent qrType={qrType} fields={fields} onField={changeField} errors={errors} touched={touched} showErrors={showErrors} />
     ) : (
       <QrDesignPanel design={design} onChange={setDesign} logo={logo} onLogo={onLogo} onReset={onReset} />
     );
@@ -185,12 +185,12 @@ export default function QrPage({ preset }: { preset: WifiPreset | null }) {
       </header>
       <div className="qr-layout">
         <div className="qr-form">
-          {modo === 'wizard' ? (
-            <QrWizard paso={paso} invalid={invalid} onJump={goto} onBack={back} onNext={next} onSkip={skip}>
+          {mode === 'wizard' ? (
+            <QrWizard step={step} invalid={invalid} onJump={goto} onBack={back} onNext={next} onSkip={skip}>
               {panel}
             </QrWizard>
           ) : (
-            <QrTabs paso={paso} invalid={invalid} onSelect={setPaso} onRestart={restart}>
+            <QrTabs step={step} invalid={invalid} onSelect={setStep} onRestart={restart}>
               {panel}
             </QrTabs>
           )}

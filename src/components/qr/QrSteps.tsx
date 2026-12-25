@@ -2,25 +2,25 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import Icon from '../ui/Icon';
 
-export type Paso = 'tipo' | 'contenido' | 'diseno';
-export const PASOS: Paso[] = ['tipo', 'contenido', 'diseno'];
-export const PASO_ICON: Record<Paso, string> = { tipo: 'grid', contenido: 'pencil-square', diseno: 'palette' };
+export type Step = 'type' | 'content' | 'design';
+export const STEPS: Step[] = ['type', 'content', 'design'];
+export const STEP_ICON: Record<Step, string> = { type: 'grid', content: 'pencil-square', design: 'palette' };
 
 interface WizardProps {
-  paso: Paso;
-  invalid: Paso[];
-  onJump: (p: Paso) => void;
+  step: Step;
+  invalid: Step[];
+  onJump: (p: Step) => void;
   onBack: () => void;
   onNext: () => void;
   onSkip: () => void;
   children: ReactNode;
 }
 
-export function QrWizard({ paso, invalid, onJump, onBack, onNext, onSkip, children }: WizardProps) {
+export function QrWizard({ step, invalid, onJump, onBack, onNext, onSkip, children }: WizardProps) {
   const { t } = useLang();
   const w = t.wizard;
-  const i = PASOS.indexOf(paso);
-  const last = i === PASOS.length - 1;
+  const i = STEPS.indexOf(step);
+  const last = i === STEPS.length - 1;
 
   return (
     <div className="wizard">
@@ -28,7 +28,7 @@ export function QrWizard({ paso, invalid, onJump, onBack, onNext, onSkip, childr
         <div>
           <h2 className="wizard-title">{w.title}</h2>
           <p className="wizard-step">
-            {w.step.replace('{n}', String(i + 1)).replace('{total}', String(PASOS.length))} · {w.steps[paso]}
+            {w.stepOf.replace('{n}', String(i + 1)).replace('{total}', String(STEPS.length))} · {w.steps[step]}
           </p>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onSkip}>
@@ -37,7 +37,7 @@ export function QrWizard({ paso, invalid, onJump, onBack, onNext, onSkip, childr
         </button>
       </div>
       <ol className="steps">
-        {PASOS.map((p, idx) => (
+        {STEPS.map((p, idx) => (
           <li key={p}>
             <button
               type="button"
@@ -67,23 +67,23 @@ export function QrWizard({ paso, invalid, onJump, onBack, onNext, onSkip, childr
 }
 
 interface TabsProps {
-  paso: Paso;
-  invalid: Paso[];
-  onSelect: (p: Paso) => void;
+  step: Step;
+  invalid: Step[];
+  onSelect: (p: Step) => void;
   onRestart: () => void;
   children: ReactNode;
 }
 
-export function QrTabs({ paso, invalid, onSelect, onRestart, children }: TabsProps) {
+export function QrTabs({ step, invalid, onSelect, onRestart, children }: TabsProps) {
   const { t } = useLang();
   const w = t.wizard;
 
   const onKey = (e: KeyboardEvent) => {
-    const i = PASOS.indexOf(paso);
-    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? PASOS.length - 1 : null;
+    const i = STEPS.indexOf(step);
+    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? STEPS.length - 1 : null;
     if (next === null) return;
     e.preventDefault();
-    const p = PASOS[(next + PASOS.length) % PASOS.length];
+    const p = STEPS[(next + STEPS.length) % STEPS.length];
     onSelect(p);
     document.getElementById(`tab-${p}`)?.focus();
   };
@@ -92,19 +92,19 @@ export function QrTabs({ paso, invalid, onSelect, onRestart, children }: TabsPro
     <div className="qr-tabs">
       <div className="tabs-head">
         <div className="tabs" role="tablist" aria-label={t.qr.title} onKeyDown={onKey}>
-          {PASOS.map((p) => (
+          {STEPS.map((p) => (
             <button
               key={p}
               id={`tab-${p}`}
               type="button"
               role="tab"
-              aria-selected={paso === p}
+              aria-selected={step === p}
               aria-controls="qr-tabpanel"
-              tabIndex={paso === p ? 0 : -1}
-              className={'tab' + (paso === p ? ' is-active' : '')}
+              tabIndex={step === p ? 0 : -1}
+              className={'tab' + (step === p ? ' is-active' : '')}
               onClick={() => onSelect(p)}
             >
-              <Icon name={invalid.includes(p) ? 'exclamation-circle' : PASO_ICON[p]} size={16} className={invalid.includes(p) ? 'text-danger' : ''} />
+              <Icon name={invalid.includes(p) ? 'exclamation-circle' : STEP_ICON[p]} size={16} className={invalid.includes(p) ? 'text-danger' : ''} />
               {w.steps[p]}
             </button>
           ))}
@@ -114,7 +114,7 @@ export function QrTabs({ paso, invalid, onSelect, onRestart, children }: TabsPro
           {w.restart}
         </button>
       </div>
-      <div id="qr-tabpanel" role="tabpanel" aria-labelledby={`tab-${paso}`}>
+      <div id="qr-tabpanel" role="tabpanel" aria-labelledby={`tab-${step}`}>
         {children}
       </div>
     </div>

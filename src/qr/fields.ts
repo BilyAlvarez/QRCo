@@ -1,4 +1,4 @@
-import type { QrTipo } from '../types';
+import type { QrType } from '../types';
 
 export type FieldKind = 'text' | 'url' | 'email' | 'tel' | 'textarea' | 'password' | 'select' | 'checkbox';
 
@@ -11,41 +11,41 @@ export interface FieldSpec {
   wide?: boolean;
 }
 
-export const QR_TIPOS: QrTipo[] = ['url', 'texto', 'wifi', 'email', 'telefono', 'sms', 'whatsapp', 'contacto'];
+export const QR_TYPES: QrType[] = ['url', 'text', 'wifi', 'email', 'phone', 'sms', 'whatsapp', 'contact'];
 
-export const QR_FIELDS: Record<QrTipo, FieldSpec[]> = {
+export const QR_FIELDS: Record<QrType, FieldSpec[]> = {
   url: [{ key: 'url', kind: 'url', required: true, wide: true }],
-  texto: [{ key: 'texto', kind: 'textarea', required: true, max: 1000, wide: true }],
+  text: [{ key: 'text', kind: 'textarea', required: true, max: 1000, wide: true }],
   wifi: [
     { key: 'ssid', kind: 'text', required: true, max: 32 },
-    { key: 'seguridad', kind: 'select', options: ['WPA', 'WEP', 'nopass'] },
-    { key: 'clave', kind: 'password', max: 63, wide: true },
-    { key: 'oculta', kind: 'checkbox', wide: true },
+    { key: 'security', kind: 'select', options: ['WPA', 'WEP', 'nopass'] },
+    { key: 'password', kind: 'password', max: 63, wide: true },
+    { key: 'hidden', kind: 'checkbox', wide: true },
   ],
   email: [
-    { key: 'correo', kind: 'email', required: true, wide: true },
-    { key: 'asunto', kind: 'text', max: 120, wide: true },
-    { key: 'mensaje', kind: 'textarea', max: 500, wide: true },
+    { key: 'email', kind: 'email', required: true, wide: true },
+    { key: 'subject', kind: 'text', max: 120, wide: true },
+    { key: 'message', kind: 'textarea', max: 500, wide: true },
   ],
-  telefono: [{ key: 'telefono', kind: 'tel', required: true, wide: true }],
+  phone: [{ key: 'phone', kind: 'tel', required: true, wide: true }],
   sms: [
-    { key: 'telefono', kind: 'tel', required: true, wide: true },
-    { key: 'mensaje', kind: 'textarea', max: 300, wide: true },
+    { key: 'phone', kind: 'tel', required: true, wide: true },
+    { key: 'message', kind: 'textarea', max: 300, wide: true },
   ],
   whatsapp: [
-    { key: 'telefono', kind: 'tel', required: true, wide: true },
-    { key: 'mensaje', kind: 'textarea', max: 300, wide: true },
+    { key: 'phone', kind: 'tel', required: true, wide: true },
+    { key: 'message', kind: 'textarea', max: 300, wide: true },
   ],
-  contacto: [
-    { key: 'nombre', kind: 'text', required: true, max: 80, wide: true },
-    { key: 'telefono', kind: 'tel' },
-    { key: 'correo', kind: 'email' },
-    { key: 'empresa', kind: 'text', max: 80 },
-    { key: 'cargo', kind: 'text', max: 80 },
+  contact: [
+    { key: 'name', kind: 'text', required: true, max: 80, wide: true },
+    { key: 'phone', kind: 'tel' },
+    { key: 'email', kind: 'email' },
+    { key: 'company', kind: 'text', max: 80 },
+    { key: 'jobTitle', kind: 'text', max: 80 },
     { key: 'web', kind: 'url', wide: true },
-    { key: 'direccion', kind: 'text', max: 120, wide: true },
+    { key: 'address', kind: 'text', max: 120, wide: true },
   ],
 };
 
-export const defaultFields = (tipo: QrTipo): Record<string, string> =>
-  Object.fromEntries(QR_FIELDS[tipo].map((f) => [f.key, f.kind === 'select' ? (f.options?.[0] ?? '') : '']));
+export const defaultFields = (qrType: QrType): Record<string, string> =>
+  Object.fromEntries(QR_FIELDS[qrType].map((f) => [f.key, f.kind === 'select' ? (f.options?.[0] ?? '') : '']));
